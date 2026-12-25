@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aiomediacom"
-version = "0.1.2"
+version = "0.2.0"
 description = "Async Python client library for the Mediacom Cable account portal API"
 readme = "README.md"
 license = "MIT"

@@ -79,10 +79,20 @@ def _install_ha_stubs() -> None:
 
     class HomeAssistant:
         def __init__(self) -> None:
+            self.data: dict[str, Any] = {}
+            self.http = MagicMock()
+            self.http.register_view = MagicMock()
             self.config_entries = MagicMock()
             self.config_entries.async_update_entry = MagicMock()
             self.config_entries.async_forward_entry_setups = MagicMock()
             self.config_entries.async_unload_entry_platforms = MagicMock()
+            self.config_entries.flow = MagicMock()
+            self.config_entries.flow.async_configure = MagicMock()
+
+        def async_create_task(self, coro: Any) -> Any:
+            import asyncio
+
+            return asyncio.create_task(coro)
 
     core.HomeAssistant = HomeAssistant
 
@@ -123,6 +133,7 @@ def _install_ha_stubs() -> None:
 
         hass: Any = None
         source: str = "user"
+        flow_id: str = "test_flow_id"
         _unique_id: str | None = None
         _configured_unique_ids: set[str] = set()
         _reauth_entry: ConfigEntry[Any] | None = None
@@ -178,6 +189,16 @@ def _install_ha_stubs() -> None:
         def async_abort(self, *, reason: str) -> dict[str, Any]:
             return {"type": "abort", "reason": reason}
 
+        def async_external_step(
+            self, *, step_id: str, url: str
+        ) -> dict[str, Any]:
+            return {"type": "external", "step_id": step_id, "url": url}
+
+        def async_external_step_done(
+            self, *, next_step_id: str
+        ) -> dict[str, Any]:
+            return {"type": "external_done", "next_step_id": next_step_id}
+
         def async_update_reload_and_abort(
             self,
             entry: ConfigEntry[Any],
@@ -202,6 +223,17 @@ def _install_ha_stubs() -> None:
 
     aiohttp_helper = _mod("homeassistant.helpers.aiohttp_client")
     aiohttp_helper.async_get_clientsession = MagicMock()
+
+    net_helper = _mod("homeassistant.helpers.network")
+
+    class NoURLAvailableError(Exception):
+        pass
+
+    def get_url(hass: Any, *, allow_internal: bool = True, **kwargs: Any) -> str:
+        return "http://homeassistant.local:8123"
+
+    net_helper.NoURLAvailableError = NoURLAvailableError
+    net_helper.get_url = get_url
 
     selector = _mod("homeassistant.helpers.selector")
 
@@ -312,6 +344,17 @@ def _install_ha_stubs() -> None:
     # homeassistant.components.*
     comps = _mod("homeassistant.components")
     comps.__path__ = []  # type: ignore[attr-defined]
+
+    http_mod = _mod("homeassistant.components.http")
+    from contextvars import ContextVar
+
+    class HomeAssistantView:
+        url: str = ""
+        name: str = ""
+        requires_auth: bool = True
+
+    http_mod.HomeAssistantView = HomeAssistantView
+    http_mod.current_request = ContextVar("current_request", default=None)
 
     sensor_mod = _mod("homeassistant.components.sensor")
 

@@ -4,12 +4,12 @@ A Home Assistant integration (HACS / Marketplace custom component + standalone H
 
 ## Features
 
-- **Secure Authentication & SMS/Voice 2FA**:
-  - Interactive Home Assistant Config Flow supporting Mediacom ID login + SMS/Voice 6-digit OTP verification.
+- **User-Friendly Browser Sign-In & SMS/Voice 2FA**:
+  - **One-click Website Sign-In (Recommended)** — Home Assistant opens a guided sign-in helper with a reusable **"Send Mediacom to HA"** bookmarklet. Sign in on Mediacom's real website (completing reCAPTCHA & SMS 2FA normally), click the bookmark once, and Home Assistant automatically captures the session via a `#fragment` callback, stops Mediacom's 2-minute tab keep-alive, and finishes setup with zero DevTools or copy-paste.
   - **Zero password storage** — only OAuth access & rotating refresh tokens are stored in Home Assistant's config entry.
-  - **15-minute rotating token refresh** — Mediacom tokens expire in 30 minutes (`expires_in: 1799`); the coordinator proactively refreshes every 15 minutes and persists the rotated `refresh_token` automatically.
-  - **Automatic Reauth Flow** — if Home Assistant is offline longer than 30 minutes, Home Assistant prompts you to sign in again without losing entities or history.
-  - **Manual Browser Token Fallback** — if Mediacom enforces reCAPTCHA on direct login (`CAPTCHA_REQUIRED`), the flow guides you to paste `refresh_token_cookie` from a logged-in browser session and immediately rotates it into an independent HA token chain.
+  - **15-minute rotating token refresh** — Mediacom tokens expire in 30 minutes (`expires_in: 1799`); the coordinator proactively refreshes every 15 minutes (with double-submit auth cookies) and persists the rotated `refresh_token` automatically.
+  - **Automatic Reauth Flow** — if Home Assistant is offline longer than 30 minutes, Home Assistant prompts you to sign in again; your existing bookmarklet works in 1 click without losing entities or history.
+  - **Direct Mediacom ID + 2FA & Manual Token Fallback** — also supports direct credential login and manual token paste.
 - **Internet Usage & Plan Sensors**:
   - Download, Upload, and Total Usage (GB), Data Remaining, Data Quota (handles Unlimited `99000 GB` plans), Usage %, Upload Speed Policy Quota %, Billing Cycle Days Remaining, and Internet Plan / Speeds.
 - **Outages, Alerts & Account Status**:

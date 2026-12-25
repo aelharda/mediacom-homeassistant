@@ -8,9 +8,11 @@ from typing import Any
 
 import voluptuous as vol
 
+from homeassistant.components.http import current_request
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
@@ -38,6 +40,7 @@ from .api import (
     MediacomTwoFactorError,
     TokenData,
 )
+from .auth_views import AUTH_HELPER_PATH, async_register_web_auth
 from .const import (
     CONF_ACCESS_TOKEN,
     CONF_ACCOUNT_NUMBER,
@@ -66,6 +69,7 @@ class MediacomConfigFlow(ConfigFlow, domain=DOMAIN):
         self._selected_contact_label: str = ""
         self._selected_channel: str = TWO_FA_CHANNEL_SMS
         self._captcha_triggered: bool = False
+        self._web_tokens: dict[str, str] | None = None
 
     def _get_client(self) -> MediacomClient:
         if self._client is None:
@@ -75,14 +79,29 @@ class MediacomConfigFlow(ConfigFlow, domain=DOMAIN):
             )
         return self._client
 
+    def _resolve_ha_base_url(self) -> str | None:
+        """Resolve the Home Assistant URL reachable by the user's current browser."""
+        req = current_request.get()
+        if req is not None:
+            origin = req.headers.get("Origin")
+            if origin and origin.startswith(("http://", "https://")):
+                return origin.rstrip("/")
+            if req.scheme and req.host:
+                return f"{req.scheme}://{req.host}".rstrip("/")
+
+        try:
+            return get_url(self.hass, allow_internal=True).rstrip("/")
+        except NoURLAvailableError:
+            return None
+
     async def async_step_user(
         self,
         user_input: dict[str, Any] | None = None,
     ) -> ConfigFlowResult:
-        """Let the user choose standard Mediacom ID login or manual token fallback."""
+        """Let the user choose guided web sign-in, direct login, or manual token."""
         return self.async_show_menu(
             step_id="user",
-            menu_options=["login", "manual_token"],
+            menu_options=["web_login", "login", "manual_token"],
         )
 
     async def async_step_reauth(
@@ -100,8 +119,65 @@ class MediacomConfigFlow(ConfigFlow, domain=DOMAIN):
         """Ask the user how they would like to reauthenticate."""
         return self.async_show_menu(
             step_id="reauth_confirm",
-            menu_options=["login", "manual_token"],
+            menu_options=["web_login", "login", "manual_token"],
         )
+
+    async def async_step_web_login(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Open the guided Mediacom web sign-in helper and await browser handoff."""
+        if user_input is not None:
+            self._web_tokens = {
+                CONF_REFRESH_TOKEN: str(user_input.get(CONF_REFRESH_TOKEN, "")).strip(),
+                CONF_ACCESS_TOKEN: str(user_input.get(CONF_ACCESS_TOKEN, "")).strip(),
+            }
+            return self.async_external_step_done(next_step_id="web_login_finish")
+
+        base_url = self._resolve_ha_base_url()
+        if not base_url:
+            return self.async_abort(reason="no_url_available")
+
+        state = async_register_web_auth(self.hass, self.flow_id)
+        helper_url = f"{base_url}{AUTH_HELPER_PATH.format(state=state)}"
+        return self.async_external_step(
+            step_id="web_login",
+            url=helper_url,
+        )
+
+    async def async_step_web_login_finish(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Rotate and validate the session tokens handed off from the browser."""
+        tokens_input = self._web_tokens or {}
+        refresh_token = tokens_input.get(CONF_REFRESH_TOKEN, "")
+        access_token = tokens_input.get(CONF_ACCESS_TOKEN, "")
+
+        self._client = MediacomClient(
+            session=async_get_clientsession(self.hass),
+            client_id=DEFAULT_CLIENT_ID,
+        )
+
+        try:
+            auth_info = await self._client.async_validate_manual_tokens(
+                refresh_token=refresh_token,
+                access_token=access_token,
+            )
+        except (MediacomInvalidAuthError, MediacomSessionExpiredError):
+            return self.async_abort(reason="web_auth_invalid_token")
+        except MediacomAuthError:
+            return self.async_abort(reason="web_auth_not_2fa")
+        except MediacomConnectionError:
+            return self.async_abort(reason="cannot_connect")
+        except MediacomError:
+            _LOGGER.exception("Unexpected error finishing Mediacom web sign-in")
+            return self.async_abort(reason="unknown")
+
+        if self._client.tokens is None:
+            return self.async_abort(reason="unknown")
+
+        return await self._async_finish_auth(auth_info, self._client.tokens)
 
     async def async_step_login(
         self,

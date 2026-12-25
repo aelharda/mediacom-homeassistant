@@ -44,7 +44,7 @@ async def test_config_flow_full_sms_2fa_and_never_stores_password() -> None:
 
     menu = await flow.async_step_user()
     assert menu["type"] == "menu"
-    assert menu["menu_options"] == ["login", "manual_token"]
+    assert menu["menu_options"] == ["web_login", "login", "manual_token"]
 
     initial_tokens = TokenData(access_token="pre_2fa_acc", refresh_token="pre_2fa_ref")
     final_tokens = TokenData(access_token="post_2fa_acc", refresh_token="post_2fa_ref")
