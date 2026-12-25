@@ -42,9 +42,9 @@
       },
       "manual_token": {
         "title": "Browser Session Token Sign In",
-        "description": "Sign in at {portal_url} in your browser, open Developer Tools -> Application -> Cookies, and paste the value of `refresh_token_cookie`. Home Assistant will immediately rotate the token into its own session.",
+        "description": "Sign in at {portal_url} in your browser, open Developer Tools -> Application -> Session Storage (or Cookies), and paste the value of `RefreshToken` (or `refresh_token_cookie`). Home Assistant will immediately rotate the token into its own session.",
         "data": {
-          "refresh_token": "Refresh token (refresh_token_cookie)",
+          "refresh_token": "Refresh token (RefreshToken / refresh_token_cookie)",
           "access_token": "Access token (optional)"
         }
       }

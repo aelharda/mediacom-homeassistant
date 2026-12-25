@@ -116,6 +116,8 @@ class MediacomClient:
     ) -> dict[str, str]:
         headers: dict[str, str] = {
             "Accept": "application/json, text/plain, */*",
+            "Origin": "https://support.mediacomcable.com",
+            "Referer": "https://support.mediacomcable.com/Log/In",
             "X-Request-Id": str(uuid.uuid4()),
         }
         if content_type:
@@ -169,10 +171,19 @@ class MediacomClient:
                         or ""
                     )
                 combined = f"{err_code} {err_desc}".upper()
+                _LOGGER.warning(
+                    "Mediacom token request (%s) failed: status=%s error=%r description=%r",
+                    form_data.get("grant_type"),
+                    response.status,
+                    err_code[:120],
+                    err_desc[:200],
+                )
 
-                if response.status in (400, 403) and "CAPTCHA_REQUIRED" in combined:
+                if response.status in (400, 403) and (
+                    "CAPTCHA" in combined or "RECAPTCHA" in combined
+                ):
                     raise MediacomCaptchaRequiredError(
-                        "Mediacom requires reCAPTCHA verification for password login"
+                        f"Mediacom requires reCAPTCHA verification ({err_code or response.status})"
                     )
                 if form_data.get("grant_type") == "refresh_token" and response.status in (
                     400,
@@ -185,10 +196,12 @@ class MediacomClient:
                 if response.status in (400, 401) and (
                     "INVALID_GRANT" in combined or err_code.lower() == "invalid_grant"
                 ):
-                    raise MediacomInvalidAuthError("Invalid Mediacom credentials")
+                    raise MediacomInvalidAuthError(
+                        err_desc or "Invalid Mediacom credentials"
+                    )
                 if response.status in (401, 403):
                     raise MediacomAuthError(
-                        f"Authentication failed with status {response.status}"
+                        f"Authentication failed with status {response.status}: {err_code or err_desc}"
                     )
                 raise MediacomApiError(
                     f"Token endpoint returned HTTP {response.status}",

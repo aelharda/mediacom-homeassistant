@@ -112,7 +112,7 @@ class MediacomConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             username = str(user_input[CONF_USERNAME]).strip()
-            password = str(user_input[CONF_PASSWORD])
+            password = str(user_input[CONF_PASSWORD]).strip()
             self._username = username
             self._client = MediacomClient(
                 session=async_get_clientsession(self.hass),
@@ -121,17 +121,21 @@ class MediacomConfigFlow(ConfigFlow, domain=DOMAIN):
 
             try:
                 result = await self._client.async_login(username, password)
-            except MediacomCaptchaRequiredError:
+            except MediacomCaptchaRequiredError as err:
                 _LOGGER.warning(
-                    "Mediacom login required reCAPTCHA; switching to manual token step"
+                    "Mediacom login required reCAPTCHA (%s); switching to manual token step",
+                    err,
                 )
                 self._captcha_triggered = True
                 return await self.async_step_manual_token()
-            except MediacomInvalidAuthError:
+            except MediacomInvalidAuthError as err:
+                _LOGGER.warning("Mediacom login rejected credentials: %s", err)
                 errors["base"] = "invalid_auth"
-            except MediacomConnectionError:
+            except MediacomConnectionError as err:
+                _LOGGER.warning("Mediacom login connection error: %s", err)
                 errors["base"] = "cannot_connect"
-            except MediacomAuthError:
+            except MediacomAuthError as err:
+                _LOGGER.warning("Mediacom login auth error: %s", err)
                 errors["base"] = "invalid_auth"
             except MediacomError:
                 _LOGGER.exception("Unexpected error during Mediacom login")
@@ -157,7 +161,7 @@ class MediacomConfigFlow(ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(CONF_USERNAME, default=self._username): TextSelector(
                     TextSelectorConfig(
-                        type=TextSelectorType.EMAIL,
+                        type=TextSelectorType.TEXT,
                         autocomplete="username",
                     )
                 ),
