@@ -1,0 +1,150 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to Mediacom",
+        "description": "Choose how to sign in to your Mediacom account. Your password is never stored—only rotating OAuth tokens are kept.",
+        "menu_options": {
+          "login": "Sign in with Mediacom ID (Username, Password & SMS/Voice 2FA)",
+          "manual_token": "Sign in with Browser Session Token (reCAPTCHA fallback)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Mediacom",
+        "description": "Your Mediacom session expired (sessions rotate every 30 minutes). Choose how to sign in again.",
+        "menu_options": {
+          "login": "Sign in with Mediacom ID (Username, Password & SMS/Voice 2FA)",
+          "manual_token": "Sign in with Browser Session Token (reCAPTCHA fallback)"
+        }
+      },
+      "login": {
+        "title": "Mediacom ID Sign In",
+        "description": "Enter your Mediacom ID credentials. Your password is used once to request tokens and is never saved.",
+        "data": {
+          "username": "Mediacom ID / Email",
+          "password": "Password"
+        }
+      },
+      "two_fa_channel": {
+        "title": "Two-Factor Verification",
+        "description": "Select the phone number and delivery method to receive your 6-digit Mediacom verification code.",
+        "data": {
+          "two_fa_contact": "Verified contact",
+          "two_fa_channel": "Delivery method"
+        }
+      },
+      "two_fa_code": {
+        "title": "Enter Verification Code",
+        "description": "Enter the 6-digit verification code sent via {channel} to {contact}.",
+        "data": {
+          "two_fa_code": "6-digit verification code"
+        }
+      },
+      "manual_token": {
+        "title": "Browser Session Token Sign In",
+        "description": "Sign in at support.mediacomcable.com in your browser, open Developer Tools -> Application -> Cookies (https://support.mediacomcable.com), and paste the value of `refresh_token_cookie`. Home Assistant will immediately rotate the token into its own session.",
+        "data": {
+          "refresh_token": "Refresh token (refresh_token_cookie)",
+          "access_token": "Access token (optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to Mediacom. Please check your network and try again.",
+      "captcha_required": "Mediacom required reCAPTCHA verification for direct login. Paste your browser refresh token below to continue.",
+      "channel_not_supported": "The selected contact does not support that delivery channel.",
+      "invalid_2fa_code": "Invalid 6-digit verification code. Please try again.",
+      "invalid_auth": "Invalid Mediacom ID or password.",
+      "invalid_token": "The provided refresh token is invalid or expired. Refresh your browser session and try again.",
+      "no_2fa_contact": "No SMS or Voice 2FA contact methods are enabled on this Mediacom account.",
+      "session_expired": "Your login session expired before 2FA completed. Please restart sign in.",
+      "token_not_2fa_verified": "The provided session has not completed 2FA verification in the browser yet.",
+      "two_fa_send_failed": "Failed to send the 2FA verification code. Please wait 60 seconds and try again.",
+      "unknown": "Unexpected error communicating with Mediacom."
+    },
+    "abort": {
+      "already_configured": "This Mediacom account is already configured.",
+      "no_account": "No Mediacom account number was associated with this login.",
+      "reauth_successful": "Mediacom reauthentication succeeded.",
+      "wrong_account": "The signed-in Mediacom account does not match the existing integration entry."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "internet_download_usage": {
+        "name": "Internet download usage"
+      },
+      "internet_upload_usage": {
+        "name": "Internet upload usage"
+      },
+      "internet_total_usage": {
+        "name": "Internet total usage"
+      },
+      "internet_data_remaining": {
+        "name": "Internet data remaining"
+      },
+      "internet_data_quota": {
+        "name": "Internet data quota"
+      },
+      "internet_usage_percentage": {
+        "name": "Internet usage percentage"
+      },
+      "internet_upload_quota_percentage": {
+        "name": "Internet upload quota percentage"
+      },
+      "billing_cycle_days_remaining": {
+        "name": "Billing cycle days remaining"
+      },
+      "internet_plan": {
+        "name": "Internet plan"
+      },
+      "outage_affected_customers": {
+        "name": "Outage affected customers"
+      },
+      "delinquency_amount": {
+        "name": "Delinquency amount"
+      },
+      "current_balance": {
+        "name": "Current balance"
+      },
+      "statement_balance_due": {
+        "name": "Statement balance due"
+      },
+      "bill_due_date": {
+        "name": "Bill due date"
+      },
+      "last_payment_amount": {
+        "name": "Last payment amount"
+      }
+    },
+    "binary_sensor": {
+      "service_outage": {
+        "name": "Service outage"
+      },
+      "internet_affected": {
+        "name": "Internet affected"
+      },
+      "storm_damage": {
+        "name": "Storm damage"
+      },
+      "account_connected": {
+        "name": "Account connected"
+      },
+      "past_due": {
+        "name": "Past due"
+      },
+      "system_announcement": {
+        "name": "System announcement"
+      },
+      "node_10g_upgrade": {
+        "name": "10G upgrade planned"
+      },
+      "autopay_enabled": {
+        "name": "AutoPay enabled"
+      },
+      "paperless_billing": {
+        "name": "Paperless billing"
+      }
+    }
+  }
+}
