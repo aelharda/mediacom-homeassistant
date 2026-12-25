@@ -372,6 +372,9 @@ class MediacomConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="manual_token",
             data_schema=schema,
             errors=errors,
+            description_placeholders={
+                "portal_url": "https://support.mediacomcable.com",
+            },
         )
 
     async def _async_finish_auth(
