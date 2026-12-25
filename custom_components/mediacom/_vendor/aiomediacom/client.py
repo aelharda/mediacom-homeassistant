@@ -137,17 +137,44 @@ class MediacomClient:
             text = await response.text()
             return {"_raw_text": text}
 
+    def _build_auth_cookies(
+        self,
+        *,
+        refresh_token: str | None = None,
+        access_token: str | None = None,
+    ) -> dict[str, str]:
+        """Build Mediacom double-submit auth cookies matching the portal backend."""
+        cookies: dict[str, str] = {}
+        eff_access = access_token or (
+            self._tokens.access_token if self._tokens else ""
+        )
+        eff_refresh = refresh_token or (
+            self._tokens.refresh_token if self._tokens else ""
+        )
+        if eff_access:
+            cookies["access_token_cookie"] = eff_access
+            cookies["self_care_auth_token"] = eff_access
+        if eff_refresh:
+            cookies["refresh_token_cookie"] = eff_refresh
+        return cookies
+
     async def _post_token(self, form_data: dict[str, str]) -> dict[str, Any]:
         url = f"{self._base_url}{ENDPOINT_AUTH_TOKEN}"
         headers = self._build_headers(
             authenticated=False,
             content_type="application/x-www-form-urlencoded",
         )
+        cookies: dict[str, str] | None = None
+        if form_data.get("grant_type") == "refresh_token":
+            cookies = self._build_auth_cookies(
+                refresh_token=form_data.get("refresh_token"),
+            )
         try:
             async with self._session.post(
                 url,
                 data=form_data,
                 headers=headers,
+                cookies=cookies,
                 timeout=self._timeout,
             ) as response:
                 payload = await self._read_json_safe(response)
@@ -233,7 +260,11 @@ class MediacomClient:
             content_type=content_type,
             force_fresh=force_fresh,
         )
-        kwargs: dict[str, Any] = {"headers": headers, "timeout": self._timeout}
+        kwargs: dict[str, Any] = {
+            "headers": headers,
+            "cookies": self._build_auth_cookies(),
+            "timeout": self._timeout,
+        }
         if json_body is not None:
             kwargs["json"] = json_body
         elif raw_body is not None:

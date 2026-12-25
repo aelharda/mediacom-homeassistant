@@ -197,6 +197,7 @@ async def test_manual_token_validation_rotates_immediately() -> None:
         form = dict(await request.post())
         assert form["grant_type"] == "refresh_token"
         assert form["refresh_token"] == "browser_refresh_cookie"
+        assert request.cookies.get("refresh_token_cookie") == "browser_refresh_cookie"
         return web.json_response(
             {
                 "access_token": "rotated_access",
