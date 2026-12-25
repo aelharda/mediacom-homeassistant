@@ -260,7 +260,7 @@ _HELPER_TEMPLATE = """<!DOCTYPE html>
           You only need to do this once. If your bookmarks bar is hidden, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd>).
         </p>
         <div class="drag-row">
-          <a id="bookmarklet" class="drag-pill" href="#">&#x283F; Connect Mediacom</a>
+          <a id="bookmarklet" class="drag-pill" href="#">Connect Mediacom</a>
           <button id="copy-btn" class="link-btn" type="button">Copy bookmark link instead</button>
         </div>
         <div id="drag-tip" class="drag-tip">
@@ -274,7 +274,7 @@ _HELPER_TEMPLATE = """<!DOCTYPE html>
       <div class="step-body">
         <div class="step-title">Sign in on Mediacom's website</div>
         <p class="step-desc">Sign in with your Mediacom account and finish the SMS verification code until your Mediacom dashboard loads.</p>
-        <a class="primary-btn" href="https://support.mediacomcable.com/Log/In" target="_blank" rel="noopener noreferrer">Open Mediacom Sign-In &#8599;</a>
+        <a class="primary-btn" href="https://support.mediacomcable.com/Log/In" target="_blank" rel="noopener noreferrer">Open Mediacom Sign-In</a>
       </div>
     </div>
 
@@ -390,7 +390,30 @@ _CALLBACK_TEMPLATE = """<!DOCTYPE html>
       padding: 32px 28px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     }
-    .icon { font-size: 2.4rem; margin-bottom: 10px; }
+    .status-badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .status-badge.ok {
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+    .status-badge.err {
+      color: var(--err);
+      border-color: var(--err);
+    }
+    .status-badge.pending {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
     h1 { margin: 0 0 8px; font-size: 1.35rem; }
     p { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
     .ok { color: var(--ok); }
@@ -410,14 +433,14 @@ _CALLBACK_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
   <div class="card">
-    <div id="icon" class="icon">&#8987;</div>
+    <div id="badge" class="status-badge pending">Connecting</div>
     <h1 id="title">Connecting to Home Assistant...</h1>
     <p id="msg">Finishing sign-in now.</p>
     <button id="confirm-btn" class="hidden" type="button">Finish Connecting to Home Assistant</button>
   </div>
   <script>
     (function () {
-      var iconEl = document.getElementById("icon");
+      var badgeEl = document.getElementById("badge");
       var titleEl = document.getElementById("title");
       var msgEl = document.getElementById("msg");
       var confirmBtn = document.getElementById("confirm-btn");
@@ -433,7 +456,8 @@ _CALLBACK_TEMPLATE = """<!DOCTYPE html>
       var accessToken = params.get("a") || "";
 
       if (!refreshToken) {
-        iconEl.textContent = "\\u26A0\\uFE0F";
+        badgeEl.textContent = "Error";
+        badgeEl.className = "status-badge err";
         titleEl.textContent = "No Mediacom Session Found";
         titleEl.className = "err";
         msgEl.textContent = "Click the Connect Mediacom bookmark while on your signed-in Mediacom dashboard.";
@@ -442,7 +466,8 @@ _CALLBACK_TEMPLATE = """<!DOCTYPE html>
 
       function submit(confirmLatest) {
         confirmBtn.classList.add("hidden");
-        iconEl.textContent = "\\u23F3";
+        badgeEl.textContent = "Connecting";
+        badgeEl.className = "status-badge pending";
         titleEl.textContent = "Connecting to Home Assistant...";
         titleEl.className = "";
         msgEl.textContent = "Finishing sign-in now.";
@@ -464,26 +489,30 @@ _CALLBACK_TEMPLATE = """<!DOCTYPE html>
           })
           .then(function (res) {
             if (res.status === 200 && res.data.status === "ok") {
-              iconEl.textContent = "\\u2705";
-              titleEl.textContent = "Mediacom Connected!";
+              badgeEl.textContent = "Connected";
+              badgeEl.className = "status-badge ok";
+              titleEl.textContent = "Mediacom Connected";
               titleEl.className = "ok";
               msgEl.textContent = "You can close this tab and return to Home Assistant.";
               return;
             }
             if (res.status === 409 && res.data.status === "confirm_required") {
-              iconEl.textContent = "\\uD83D\\uDD17";
+              badgeEl.textContent = "Action Required";
+              badgeEl.className = "status-badge pending";
               titleEl.textContent = "Confirm Connection";
               msgEl.textContent = "Click below to connect this Mediacom session to Home Assistant.";
               confirmBtn.classList.remove("hidden");
               return;
             }
-            iconEl.textContent = "\\u274C";
+            badgeEl.textContent = "Error";
+            badgeEl.className = "status-badge err";
             titleEl.textContent = "Could Not Connect";
             titleEl.className = "err";
             msgEl.textContent = (res.data && res.data.message) || "Start Add Integration or Reauthenticate in Home Assistant first, then click the bookmark again.";
           })
           .catch(function () {
-            iconEl.textContent = "\\u274C";
+            badgeEl.textContent = "Error";
+            badgeEl.className = "status-badge err";
             titleEl.textContent = "Connection Error";
             titleEl.className = "err";
             msgEl.textContent = "Could not reach Home Assistant from this browser.";

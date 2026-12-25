@@ -32,7 +32,7 @@ Or install manually in HACS / Marketplace:
 Mediacom's portal requires Google reCAPTCHA and SMS/Voice 2FA, so this integration uses a secure, password-free browser handoff:
 
 1. **Drag the bookmark button once:** Clicking **Add Integration → Mediacom** opens a guided sign-in page. Drag **Connect Mediacom** onto your browser's bookmarks bar (`Ctrl+Shift+B` on Windows / `Cmd+Shift+B` on Mac to toggle it).
-2. **Sign in on Mediacom:** Click **Open Mediacom Sign-In ↗** and sign in normally on `support.mediacomcable.com` (including your SMS/Voice 2FA code) until your Mediacom dashboard loads.
+2. **Sign in on Mediacom:** Click **Open Mediacom Sign-In** and sign in normally on `support.mediacomcable.com` (including your SMS/Voice 2FA code) until your Mediacom dashboard loads.
 3. **Click the bookmark:** While on your Mediacom dashboard tab, click **Connect Mediacom** in your bookmarks bar. Home Assistant automatically receives the session via URL fragment (`#`), stops Mediacom's browser tab keep-alive, rotates the token into its own independent session, and finishes setup.
 
 ### Security & Session Persistence
