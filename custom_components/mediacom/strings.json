@@ -1,82 +1,24 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Sign in to Mediacom",
-        "description": "Choose how to sign in to your Mediacom account. Your password is never stored—only rotating OAuth tokens are kept.",
-        "menu_options": {
-          "web_login": "Sign in via Mediacom Website (Recommended — 1-click browser handoff)",
-          "login": "Sign in directly with Mediacom ID & SMS/Voice 2FA",
-          "manual_token": "Paste Browser Session Token manually"
-        }
-      },
       "reauth_confirm": {
-        "title": "Reauthenticate Mediacom",
-        "description": "Your Mediacom session expired (sessions rotate every 30 minutes). Choose how to sign in again.",
-        "menu_options": {
-          "web_login": "Sign in via Mediacom Website (Recommended — 1-click browser handoff)",
-          "login": "Sign in directly with Mediacom ID & SMS/Voice 2FA",
-          "manual_token": "Paste Browser Session Token manually"
-        }
+        "title": "Reconnect Mediacom",
+        "description": "Your Mediacom session expired. Click Submit to open the Mediacom sign-in helper and reconnect your account."
       },
       "web_login": {
-        "title": "Sign in via Mediacom Website",
-        "description": "Follow the 3 steps in the opened browser tab to sign in on Mediacom and click the bookmarklet to automatically connect Home Assistant."
-      },
-      "login": {
-        "title": "Mediacom ID Sign In",
-        "description": "Enter your Mediacom ID credentials. Your password is used once to request tokens and is never saved.",
-        "data": {
-          "username": "Mediacom ID / Email",
-          "password": "Password"
-        }
-      },
-      "two_fa_channel": {
-        "title": "Two-Factor Verification",
-        "description": "Select the phone number and delivery method to receive your 6-digit Mediacom verification code.",
-        "data": {
-          "two_fa_contact": "Verified contact",
-          "two_fa_channel": "Delivery method"
-        }
-      },
-      "two_fa_code": {
-        "title": "Enter Verification Code",
-        "description": "Enter the 6-digit verification code sent via {channel} to {contact}.",
-        "data": {
-          "two_fa_code": "6-digit verification code"
-        }
-      },
-      "manual_token": {
-        "title": "Browser Session Token Sign In",
-        "description": "Sign in at {portal_url} in your browser, open Developer Tools -> Application -> Session Storage, copy `RefreshToken` (and optionally `Token`), then immediately close the Mediacom tab (do not click Sign Out) before pasting below so Mediacom's 2-minute keep-alive does not rotate the token.",
-        "data": {
-          "refresh_token": "Refresh token (RefreshToken / refresh_token_cookie)",
-          "access_token": "Access token (Token — optional)"
-        }
+        "title": "Sign in to Mediacom",
+        "description": "Follow the 3 steps in the opened browser tab to sign in on Mediacom and click the Connect Mediacom bookmark."
       }
-    },
-    "error": {
-      "cannot_connect": "Unable to connect to Mediacom. Please check your network and try again.",
-      "captcha_required": "Mediacom required reCAPTCHA verification for direct login. Paste your browser refresh token below to continue.",
-      "channel_not_supported": "The selected contact does not support that delivery channel.",
-      "invalid_2fa_code": "Invalid 6-digit verification code. Please try again.",
-      "invalid_auth": "Invalid Mediacom ID or password.",
-      "invalid_token": "The provided refresh token is invalid or expired. Refresh your browser session and try again.",
-      "no_2fa_contact": "No SMS or Voice 2FA contact methods are enabled on this Mediacom account.",
-      "session_expired": "Your login session expired before 2FA completed. Please restart sign in.",
-      "token_not_2fa_verified": "The provided session has not completed 2FA verification in the browser yet.",
-      "two_fa_send_failed": "Failed to send the 2FA verification code. Please wait 60 seconds and try again.",
-      "unknown": "Unexpected error communicating with Mediacom."
     },
     "abort": {
       "already_configured": "This Mediacom account is already configured.",
       "cannot_connect": "Unable to connect to Mediacom. Please try again.",
       "no_account": "No Mediacom account number was associated with this login.",
       "no_url_available": "Home Assistant could not determine a reachable URL for the browser callback.",
-      "reauth_successful": "Mediacom reauthentication succeeded.",
+      "reauth_successful": "Mediacom reconnected successfully.",
       "unknown": "Unexpected error communicating with Mediacom.",
-      "web_auth_invalid_token": "The Mediacom session token was expired or already rotated. Please sign in again and click the bookmarklet promptly.",
-      "web_auth_not_2fa": "Please finish Mediacom 2FA verification in your browser before clicking the bookmarklet.",
+      "web_auth_invalid_token": "The Mediacom session expired before setup finished. Please try again.",
+      "web_auth_not_2fa": "Please finish the Mediacom 2FA code step before clicking the Connect Mediacom bookmark.",
       "wrong_account": "The signed-in Mediacom account does not match the existing integration entry."
     }
   },

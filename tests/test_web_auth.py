@@ -53,7 +53,7 @@ async def test_web_auth_views_happy_path_and_reused_bookmarklet_confirmation() -
         assert resp.status == 200
         body = await resp.text()
         assert state in body
-        assert "Send Mediacom to HA" in body
+        assert "Connect Mediacom" in body
         assert "https://support.mediacomcable.com/Log/In" in body
 
         # Unknown state returns 410 Gone

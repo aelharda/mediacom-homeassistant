@@ -4,12 +4,13 @@ A Home Assistant integration (HACS / Marketplace custom component + standalone H
 
 ## Features
 
-- **User-Friendly Browser Sign-In & SMS/Voice 2FA**:
-  - **One-click Website Sign-In (Recommended)** — Home Assistant opens a guided sign-in helper with a reusable **"Send Mediacom to HA"** bookmarklet. Sign in on Mediacom's real website (completing reCAPTCHA & SMS 2FA normally), click the bookmark once, and Home Assistant automatically captures the session via a `#fragment` callback, stops Mediacom's 2-minute tab keep-alive, and finishes setup with zero DevTools or copy-paste.
-  - **Zero password storage** — only OAuth access & rotating refresh tokens are stored in Home Assistant's config entry.
-  - **15-minute rotating token refresh** — Mediacom tokens expire in 30 minutes (`expires_in: 1799`); the coordinator proactively refreshes every 15 minutes (with double-submit auth cookies) and persists the rotated `refresh_token` automatically.
-  - **Automatic Reauth Flow** — if Home Assistant is offline longer than 30 minutes, Home Assistant prompts you to sign in again; your existing bookmarklet works in 1 click without losing entities or history.
-  - **Direct Mediacom ID + 2FA & Manual Token Fallback** — also supports direct credential login and manual token paste.
+- **Simple 3-Step Website Sign-In (with SMS/Voice 2FA)**:
+  - Clicking **Add Integration → Mediacom** opens a clean 3-step sign-in page directly in your browser.
+  - Drag the **Connect Mediacom** button to your bookmarks bar once, sign in normally on Mediacom's official website (completing reCAPTCHA and SMS 2FA), and click the bookmark on your Mediacom dashboard.
+  - Home Assistant automatically captures the session, stops Mediacom's browser keep-alive, and finishes setup—zero DevTools and zero manual token pasting.
+  - **Zero password storage** — only rotating OAuth tokens are stored in Home Assistant.
+  - **15-minute rotating token refresh** — Mediacom tokens expire in 30 minutes (`expires_in: 1799`); the coordinator proactively refreshes every 15 minutes (with double-submit auth cookies) and persists the rotated token automatically.
+  - **1-Click Reauth** — if Home Assistant is offline longer than 30 minutes, reconnect with the same saved bookmark without losing entities or history.
 - **Internet Usage & Plan Sensors**:
   - Download, Upload, and Total Usage (GB), Data Remaining, Data Quota (handles Unlimited `99000 GB` plans), Usage %, Upload Speed Policy Quota %, Billing Cycle Days Remaining, and Internet Plan / Speeds.
 - **Outages, Alerts & Account Status**:
