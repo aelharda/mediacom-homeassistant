@@ -35,6 +35,10 @@ Mediacom's portal requires Google reCAPTCHA and SMS/Voice 2FA, so this integrati
 2. **Sign in on Mediacom:** Click **Open Mediacom Sign-In** and sign in normally on `support.mediacomcable.com` (including your SMS/Voice 2FA code) until your Mediacom dashboard loads.
 3. **Click the bookmark:** While on your Mediacom dashboard tab, click **Connect Mediacom** in your bookmarks bar. Home Assistant automatically receives the session via URL fragment (`#`), stops Mediacom's browser tab keep-alive, rotates the token into its own independent session, and finishes setup.
 
+### Setup Walkthrough
+
+![Mediacom Home Assistant Setup Demo](docs/demo.gif)
+
 ### Security & Session Persistence
 - **Zero password storage:** Your Mediacom password is never sent to or stored in Home Assistant.
 - **Automatic 15-minute token rotation:** Mediacom sessions expire after 30 minutes (`expires_in: 1799`). The coordinator polls and rotates tokens every 15 minutes (sending Mediacom's required double-submit auth cookies) and persists the new token automatically across Home Assistant restarts.
